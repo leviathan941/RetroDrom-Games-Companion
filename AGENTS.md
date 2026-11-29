@@ -43,7 +43,9 @@ and display name are in `iosApp/Configuration/Config.xcconfig`; Swift files drop
 
 Versions live in `gradle/libs.versions.toml`; SDK/JVM/app-version constants live in
 `build-logic/convention/src/main/kotlin/org/leviathan941/retrodromcompanion/` (bump `AppVersion`
-for releases).
+for releases). `AppVersion` derives the version code from `MAJOR`, `MINOR`, `PATCH` and `BUILD`;
+bump `BUILD` only to upload another build of an unchanged version, and reset it to 0 with every
+version bump.
 Read them from there rather than restating them here — version numbers in this file go stale.
 
 ## Conventions

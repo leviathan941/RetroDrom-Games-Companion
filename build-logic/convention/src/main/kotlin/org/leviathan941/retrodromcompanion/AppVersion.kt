@@ -17,23 +17,29 @@
 package org.leviathan941.retrodromcompanion
 
 class AppVersion {
-    val code: Int by lazy {
-        val minor = fixVersionPart(MINOR)
-        val patch = fixVersionPart(PATCH)
-        "$MAJOR$minor$patch".toInt()
+    init {
+        require(MAJOR in 1..MAX_MAJOR) { "MAJOR must be in 1..$MAX_MAJOR, is $MAJOR" }
+        require(MINOR in 0..MAX_PART) { "MINOR must be in 0..$MAX_PART, is $MINOR" }
+        require(PATCH in 0..MAX_PART) { "PATCH must be in 0..$MAX_PART, is $PATCH" }
+        require(BUILD in 0..MAX_PART) { "BUILD must be in 0..$MAX_PART, is $BUILD" }
     }
+
+    // Two decimal digits per part below MAJOR: 1.12.0 build 0 is 1120000.
+    val code: Int = MAJOR * 1_000_000 + MINOR * 10_000 + PATCH * 100 + BUILD
 
     val name = "$MAJOR.$MINOR.$PATCH"
 
-    private fun fixVersionPart(part: String) = if (part.length > 1) {
-        part
-    } else {
-        "0$part"
-    }
-
     companion object {
-        const val MAJOR = "1"
-        const val MINOR = "12" // from 0 to 99
-        const val PATCH = "0" // from 0 to 99
+        const val MAJOR = 1
+        const val MINOR = 12
+        const val PATCH = 0
+
+        // Bump only to upload another build of the same version; reset to 0 on a version bump.
+        const val BUILD = 0
+
+        private const val MAX_PART = 99
+
+        // Keeps the code below Google Play's limit of 2100000000.
+        private const val MAX_MAJOR = 2099
     }
 }
