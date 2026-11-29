@@ -1,7 +1,8 @@
-// The app's identity and version for a simulator debug build. C4 settles the bundle id and the
-// team for signing, and takes the version from build-logic's AppVersion.
+// The app's identity for a simulator debug build. C4 settles the bundle id and the team for
+// signing. The version comes from build-logic's AppVersion through the generated
+// Version.xcconfig: bump AppVersion, then run ./gradlew :app:ios:writeVersionXcconfig.
+#include "Version.xcconfig"
+
 APP_DISPLAY_NAME = RetroDrom Games
 PRODUCT_BUNDLE_IDENTIFIER = org.segowski.retrodromgames
-MARKETING_VERSION = 1.12.0
-CURRENT_PROJECT_VERSION = 11200
 DEVELOPMENT_TEAM =

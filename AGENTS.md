@@ -37,15 +37,20 @@ notifications. Content is mostly Russian (`values-ru`); UI is Jetpack Compose on
 The iOS app itself is the Xcode project `iosApp/` at the repository root, not a Gradle project
 (ADR-0007): a SwiftUI `App` that builds and starts `SharedApplication` and shows
 `MainViewController`. Its first build phase runs `:app:ios:embedAndSignAppleFrameworkForXcode`,
-which also copies every module's compose resources into the app bundle. Its bundle id, version
-and display name are in `iosApp/Configuration/Config.xcconfig`; Swift files dropped into
+which also copies every module's compose resources into the app bundle. Its bundle id and display
+name are in `iosApp/Configuration/Config.xcconfig`, which includes the version from
+`Version.xcconfig`; Swift files dropped into
 `iosApp/iosApp/` join the target without a project file edit.
 
 Versions live in `gradle/libs.versions.toml`; SDK/JVM/app-version constants live in
 `build-logic/convention/src/main/kotlin/org/leviathan941/retrodromcompanion/` (bump `AppVersion`
 for releases). `AppVersion` derives the version code from `MAJOR`, `MINOR`, `PATCH` and `BUILD`;
 bump `BUILD` only to upload another build of an unchanged version, and reset it to 0 with every
-version bump.
+version bump. After a bump run `./gradlew :app:ios:writeVersionXcconfig` and commit the
+regenerated `iosApp/Configuration/Version.xcconfig`: Xcode reads its settings before its Gradle
+build phase, so it cannot take the version from Gradle on the fly. `:app:ios:checkVersionXcconfig`,
+part of `check` and of every Xcode build, fails on a stale file or on a version set in the
+Xcode project itself (the target's General tab), which would override the xcconfig.
 Read them from there rather than restating them here — version numbers in this file go stale.
 
 ## Conventions

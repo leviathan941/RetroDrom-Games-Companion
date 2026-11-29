@@ -16,6 +16,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import org.leviathan941.retrodromcompanion.Application
+import org.leviathan941.retrodromcompanion.CheckVersionXcconfig
+import org.leviathan941.retrodromcompanion.WriteVersionXcconfig
+
 plugins {
     id("retrodrom.kmp-ios-library")
     alias(libs.plugins.jetbrains.compose)
@@ -74,4 +78,28 @@ compose.resources {
         sourceSetName = "iosMain",
         directoryProvider = tasks.named("exportLibraryDefinitions").map { aboutLibrariesDir.get() },
     )
+}
+
+// Xcode reads its build settings before its Gradle build phase runs, so the version it takes
+// from AppVersion is a committed file, and a stale one fails both `check` and every Xcode build.
+val iosAppDir = isolated.rootProject.projectDirectory.dir("iosApp")
+val versionXcconfig = iosAppDir.file("Configuration/Version.xcconfig")
+
+val writeVersionXcconfig = tasks.register<WriteVersionXcconfig>("writeVersionXcconfig") {
+    description = "Writes iosApp's Version.xcconfig from AppVersion."
+    text = Application.version.xcconfig
+    xcconfig = versionXcconfig
+}
+
+val checkVersionXcconfig = tasks.register<CheckVersionXcconfig>("checkVersionXcconfig") {
+    description = "Fails if iosApp's version settings differ from AppVersion."
+    text = Application.version.xcconfig
+    xcconfig.from(versionXcconfig)
+    xcodeProject = iosAppDir.file("iosApp.xcodeproj/project.pbxproj")
+    mustRunAfter(writeVersionXcconfig)
+}
+
+tasks.named("check") { dependsOn(checkVersionXcconfig) }
+tasks.matching { it.name == "embedAndSignAppleFrameworkForXcode" }.configureEach {
+    dependsOn(checkVersionXcconfig)
 }

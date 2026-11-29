@@ -1,0 +1,3 @@
+// Generated from build-logic's AppVersion by ./gradlew :app:ios:writeVersionXcconfig. Do not edit.
+MARKETING_VERSION = 1.12.0
+CURRENT_PROJECT_VERSION = 1120000

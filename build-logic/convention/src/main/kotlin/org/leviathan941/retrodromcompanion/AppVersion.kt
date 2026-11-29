@@ -29,6 +29,14 @@ class AppVersion {
 
     val name = "$MAJOR.$MINOR.$PATCH"
 
+    // The contents of iosApp/Configuration/Version.xcconfig, which Config.xcconfig includes.
+    val xcconfig: String = """
+        |// Generated from build-logic's AppVersion by ./gradlew :app:ios:writeVersionXcconfig. Do not edit.
+        |MARKETING_VERSION = $name
+        |CURRENT_PROJECT_VERSION = $code
+        |
+    """.trimMargin()
+
     companion object {
         const val MAJOR = 1
         const val MINOR = 12
