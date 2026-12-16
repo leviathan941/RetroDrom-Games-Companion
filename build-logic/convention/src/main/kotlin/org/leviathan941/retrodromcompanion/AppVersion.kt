@@ -38,8 +38,8 @@ class AppVersion {
     """.trimMargin()
 
     companion object {
-        const val MAJOR = 1
-        const val MINOR = 12
+        const val MAJOR = 2
+        const val MINOR = 0
         const val PATCH = 0
 
         // Bump only to upload another build of the same version; reset to 0 on a version bump.
