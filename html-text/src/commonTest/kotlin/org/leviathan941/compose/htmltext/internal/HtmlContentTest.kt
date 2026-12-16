@@ -153,9 +153,9 @@ class HtmlContentTest {
         }
 
         val result = convert(
-            "<a href=\"https://example.com/\">" +
-                "<img src=\"https://example.com/a.jpg?w=1&amp;h=2\"/></a>" +
-                "<p>Text <IMG SRC=\"https://example.com/b.jpg\"> end</p>",
+            """<a href="https://example.com/">""" +
+                """<img src="https://example.com/a.jpg?w=1&amp;h=2"/></a>""" +
+                """<p>Text <IMG SRC="https://example.com/b.jpg"> end</p>""",
             listOf(creator),
         )
 

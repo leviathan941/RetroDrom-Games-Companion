@@ -38,7 +38,7 @@ plugins {
 
 // Subprojects get their `libs` extension too late for allprojects, so read the catalog here.
 val ktlintPluginId = libs.plugins.jlleitschuh.ktlint.get().pluginId
-val ktlintVersion = libs.versions.pinterest.ktlint
+val ktlintVersion = libs.versions.ktlint
 val composeRules = libs.nlopez.compose.rules.ktlint
 val detektPluginId = libs.plugins.detekt.get().pluginId
 val composeRulesDetekt = libs.nlopez.compose.rules.detekt

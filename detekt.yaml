@@ -24,6 +24,10 @@ style:
     active: true
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
+  StringShouldBeRawString:
+    active: true
+    # Line breaks and tabs are what the HTML converter tests check; a raw string would hide them.
+    ignoredCharacters: ['\n', '\t']
 
 Compose:
   ComposableAnnotationNaming:

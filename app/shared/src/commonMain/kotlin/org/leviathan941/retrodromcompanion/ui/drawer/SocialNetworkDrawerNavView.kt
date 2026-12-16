@@ -42,10 +42,12 @@ private val logger = Logger.withTag("SocialNetworkDrawerNav")
 
 internal sealed interface SocialNetworkIcon {
     val contentScale: ContentScale
+
     data class Url(
         val url: String,
         override val contentScale: ContentScale = ContentScale.Fit,
     ) : SocialNetworkIcon
+
     data class Resource(
         val drawable: DrawableResource,
         override val contentScale: ContentScale = ContentScale.Fit,

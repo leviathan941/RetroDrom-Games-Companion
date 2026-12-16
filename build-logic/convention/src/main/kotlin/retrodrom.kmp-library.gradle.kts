@@ -30,7 +30,11 @@ kotlin {
     explicitApi = ExplicitApiMode.Strict
 
     android {
-        compileSdk = AndroidSdk.COMPILE_SDK_VERSION
+        compileSdk {
+            version = release(AndroidSdk.COMPILE_SDK_VERSION) {
+                minorApiLevel = AndroidSdk.COMPILE_SDK_MINOR_VERSION
+            }
+        }
         minSdk = AndroidSdk.MIN_SDK_VERSION
         withHostTest {}
         compilerOptions {

@@ -20,6 +20,7 @@ package org.leviathan941.retrodromcompanion.ui.screen.loading
 
 internal sealed interface LoadingState {
     data object InProgress : LoadingState
+
     data class Failure(
         val message: String,
         val clipboardLabel: String,

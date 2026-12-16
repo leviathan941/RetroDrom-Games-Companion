@@ -27,10 +27,15 @@ internal data class MainNavPredefinedDestinations(
 
 internal interface MainNavActions {
     fun navigateBack()
+
     fun navigateToStartedRssFeed()
+
     fun navigateToRssFeed(destination: RssFeedDestination.Feed)
+
     fun navigateToRssItemDescription(destination: RssFeedDestination.ItemDescription)
+
     fun navigateToSettings()
+
     fun navigateToSettingsItem(destination: SettingsDestination)
 }
 
@@ -99,11 +104,16 @@ internal class MainNavActionsImpl(
 
 internal class MainNavActionsStub : MainNavActions {
     override fun navigateBack(): Unit = Unit
+
     override fun navigateToStartedRssFeed(): Unit = Unit
+
     override fun navigateToRssFeed(destination: RssFeedDestination.Feed): Unit = Unit
+
     override fun navigateToRssItemDescription(
         destination: RssFeedDestination.ItemDescription,
     ): Unit = Unit
+
     override fun navigateToSettings(): Unit = Unit
+
     override fun navigateToSettingsItem(destination: SettingsDestination): Unit = Unit
 }

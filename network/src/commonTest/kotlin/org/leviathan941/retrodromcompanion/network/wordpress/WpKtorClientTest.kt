@@ -70,7 +70,7 @@ class WpKtorClientTest {
             },
         )
 
-        client.fetchRssFeedChannelPage(
+        val _ = client.fetchRssFeedChannelPage(
             channelUrl = "https://example.com/",
             pageNumber = 1,
         ).getOrThrow()
