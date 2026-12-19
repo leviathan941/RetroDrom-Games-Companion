@@ -14,3 +14,4 @@ Status values: `Proposed` (needs a decision), `Accepted`, `Superseded by NNNN`.
 | [0005](0005-http-engine-selection.md) | HTTP engine selection: `ktor-client-engine-defaults` | Accepted |
 | [0006](0006-build-logic-included-build.md) | Build logic: convention plugins in an included `build-logic` build | Accepted |
 | [0007](0007-ios-app-direct-framework-integration.md) | iOS app: an Xcode project at `iosApp/` with direct framework integration | Accepted |
+| [0008](0008-ios-push-firebase-swiftpm-import.md) | Push on iOS: the Firebase iOS SDK through the Kotlin SwiftPM import, in `:firebase` | Accepted |
