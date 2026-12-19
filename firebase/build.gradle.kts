@@ -19,6 +19,7 @@
 @file:OptIn(ExperimentalKotlinGradlePluginApi::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.leviathan941.retrodromcompanion.IosSdk
 
 plugins {
     id("retrodrom.kmp-library")
@@ -35,8 +36,7 @@ kotlin {
     }
     // ADR-0008: Kotlin calls the Firebase Apple SDK's Objective-C API through the SwiftPM import.
     swiftPMDependencies {
-        // The iOS app's deployment target.
-        iosMinimumDeploymentTarget = "15.0"
+        iosMinimumDeploymentTarget = IosSdk.DEPLOYMENT_TARGET
         swiftPackage(
             url = url("https://github.com/firebase/firebase-ios-sdk.git"),
             version = from(libs.versions.google.firebase.ios.sdk.get()),

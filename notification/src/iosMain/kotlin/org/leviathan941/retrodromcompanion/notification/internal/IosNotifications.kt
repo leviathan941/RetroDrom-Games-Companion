@@ -24,7 +24,6 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import org.leviathan941.retrodromcompanion.common.logging.Logger
 import org.leviathan941.retrodromcompanion.notification.NotificationData
 import org.leviathan941.retrodromcompanion.notification.NotificationTap
@@ -45,12 +44,12 @@ internal class IosNotifications :
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
 
-    private val mutableLastTap = MutableStateFlow<NotificationTap?>(null)
-    override val lastTap: StateFlow<NotificationTap?> = mutableLastTap.asStateFlow()
+    override val lastTap: StateFlow<NotificationTap?>
+        field = MutableStateFlow(null)
 
     // The center keeps its delegate weakly, so this app-scoped object holds it.
     private val delegate = NotificationCenterDelegate { deepLink ->
-        mutableLastTap.value = NotificationTap(deepLink)
+        lastTap.value = NotificationTap(deepLink)
     }
 
     init {

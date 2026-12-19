@@ -52,7 +52,7 @@ internal class FirebasePushMessaging : PushMessaging {
     ): Boolean = withContext(Dispatchers.Main) {
         val messaging = firebaseMessagingOrNull()
         if (messaging == null) {
-            logger.w { "Firebase is not configured, could not $action topic $topic" }
+            logger.e { "Firebase is not configured, could not $action topic $topic" }
             return@withContext false
         }
         suspendCoroutine { continuation ->
