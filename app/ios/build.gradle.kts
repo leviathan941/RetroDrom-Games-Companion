@@ -40,6 +40,8 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":app:migration"))
             implementation(project(":app:shared"))
+            implementation(project(":firebase"))
+            implementation(project(":notification"))
 
             implementation(libs.aboutlibraries.core)
             implementation(libs.androidx.lifecycle.runtime.compose)

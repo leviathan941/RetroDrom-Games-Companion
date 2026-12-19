@@ -26,9 +26,12 @@ import org.leviathan941.retrodromcompanion.app.di.AppGraph
 /**
  * The process-wide part of the app that every platform shares. The platform's application
  * object builds it once, holds it, and calls [onCreate] when the process starts.
+ *
+ * [onPlatformCreate] is what [onCreate] starts on one platform only.
  */
 public class SharedApplication internal constructor(
     public val appGraph: AppGraph,
+    private val onPlatformCreate: () -> Unit = {},
 ) {
     public fun onCreate() {
         // Call to initialize.
@@ -47,5 +50,6 @@ public class SharedApplication internal constructor(
                 }
                 .build()
         }
+        onPlatformCreate()
     }
 }

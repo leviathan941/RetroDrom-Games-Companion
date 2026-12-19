@@ -18,19 +18,50 @@
 
 import RetroDromCompanion
 import SwiftUI
+import UIKit
 
 @main
 struct IOSApp: App {
-    // Built once per process and started at launch, as Android's Application does.
-    private let sharedApplication = IosApplicationKt.createSharedApplication()
-
-    init() {
-        sharedApplication.onCreate()
-    }
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         WindowGroup {
-            ContentView(sharedApplication: sharedApplication)
+            ContentView(sharedApplication: appDelegate.sharedApplication)
         }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    // Built once per process and started at launch, as Android's Application does. SwiftUI
+    // creates the delegate with the app, before the launch finishes.
+    let sharedApplication = IosApplicationKt.createSharedApplication()
+
+    override init() {
+        super.init()
+        sharedApplication.onCreate()
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // Needs no permission: the user's answer to the notification request only decides
+        // whether pushes are shown.
+        application.registerForRemoteNotifications()
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        sharedApplication.didRegisterForRemoteNotifications(deviceToken: deviceToken)
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: Error
+    ) {
+        sharedApplication.didFailToRegisterForRemoteNotifications(error: error)
     }
 }

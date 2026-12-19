@@ -29,11 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import org.leviathan941.retrodromcompanion.common.di.ApplicationCoroutineScope
 import org.leviathan941.retrodromcompanion.common.di.MainDataStore
-import org.leviathan941.retrodromcompanion.common.logging.Logger
-import org.leviathan941.retrodromcompanion.notification.PushMessaging
 import org.leviathan941.retrodromcompanion.preferences.createMainDataStore
-
-private val logger = Logger.withTag("IosApplicationModule")
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -50,18 +46,4 @@ internal object ApplicationModule {
     @MainDataStore
     @SingleIn(AppScope::class)
     fun provideMainDataStore(): DataStore<Preferences> = createMainDataStore()
-
-    // shortcut: every subscription fails; C3 replaces it with APNs push.
-    @Provides
-    fun providePushMessaging(): PushMessaging = object : PushMessaging {
-        override suspend fun subscribeToTopic(topic: PushMessaging.Topic): Boolean {
-            logger.w { "Push messaging is not implemented on iOS, not subscribed to $topic" }
-            return false
-        }
-
-        override suspend fun unsubscribeFromTopic(topic: PushMessaging.Topic): Boolean {
-            logger.w { "Push messaging is not implemented on iOS, not unsubscribed from $topic" }
-            return false
-        }
-    }
 }

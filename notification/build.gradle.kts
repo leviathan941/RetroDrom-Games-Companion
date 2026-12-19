@@ -40,5 +40,8 @@ kotlin {
 
             implementation(libs.androidx.core.ktx)
         }
+        iosMain.dependencies {
+            implementation(libs.jetbrains.kotlinx.coroutines.core)
+        }
     }
 }

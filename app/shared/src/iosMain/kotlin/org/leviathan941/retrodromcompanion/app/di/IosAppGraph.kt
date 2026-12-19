@@ -23,9 +23,13 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import org.leviathan941.retrodromcompanion.app.licenses.AppLibrariesSource
 import org.leviathan941.retrodromcompanion.common.di.AppVersionName
+import org.leviathan941.retrodromcompanion.firebase.push.PushRegistration
+import org.leviathan941.retrodromcompanion.notification.NotificationTaps
 
 @DependencyGraph(AppScope::class)
 internal interface IosAppGraph : AppGraph {
+    val pushRegistration: PushRegistration
+    val notificationTaps: NotificationTaps
 
     /**
      * Takes what only the application module can see: its identity and its generated resources.

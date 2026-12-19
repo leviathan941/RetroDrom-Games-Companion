@@ -18,21 +18,27 @@
 
 package org.leviathan941.retrodromcompanion.notification.internal
 
+import org.leviathan941.retrodromcompanion.notification.POST_ID_PAYLOAD_DATA_KEY
+import org.leviathan941.retrodromcompanion.notification.extractDeeplink
 import platform.UserNotifications.UNNotification
+import platform.UserNotifications.UNNotificationDefaultActionIdentifier
 import platform.UserNotifications.UNNotificationPresentationOptionBanner
 import platform.UserNotifications.UNNotificationPresentationOptionList
 import platform.UserNotifications.UNNotificationPresentationOptionSound
 import platform.UserNotifications.UNNotificationPresentationOptions
+import platform.UserNotifications.UNNotificationResponse
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
 import platform.darwin.NSObject
 
 /**
  * Presents notifications that arrive while the app is in the foreground, which iOS otherwise
- * hides. Android shows them in any state.
+ * hides; Android shows them in any state. Reports a tap on a notification that carries a post
+ * to [onDeepLinkTapped], with the post's deep link.
  */
-internal class ForegroundPresentationDelegate :
-    NSObject(),
+internal class NotificationCenterDelegate(
+    private val onDeepLinkTapped: (deepLink: String) -> Unit,
+) : NSObject(),
     UNUserNotificationCenterDelegateProtocol {
 
     override fun userNotificationCenter(
@@ -45,5 +51,24 @@ internal class ForegroundPresentationDelegate :
                 UNNotificationPresentationOptionList or
                 UNNotificationPresentationOptionSound,
         )
+    }
+
+    override fun userNotificationCenter(
+        center: UNUserNotificationCenter,
+        didReceiveNotificationResponse: UNNotificationResponse,
+        withCompletionHandler: () -> Unit,
+    ) {
+        if (didReceiveNotificationResponse.actionIdentifier ==
+            UNNotificationDefaultActionIdentifier
+        ) {
+            // A push's data and a local notification's payload both sit in userInfo, as
+            // Android's extras do.
+            val userInfo = didReceiveNotificationResponse.notification.request.content.userInfo
+            extractDeeplink(
+                data = null,
+                postId = userInfo[POST_ID_PAYLOAD_DATA_KEY] as? String,
+            )?.let(onDeepLinkTapped)
+        }
+        withCompletionHandler()
     }
 }

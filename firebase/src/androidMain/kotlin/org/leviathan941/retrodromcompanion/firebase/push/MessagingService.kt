@@ -23,11 +23,10 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.leviathan941.retrodromcompanion.common.logging.Logger
 import org.leviathan941.retrodromcompanion.notification.NotificationData
-import org.leviathan941.retrodromcompanion.notification.PushMessaging
+import org.leviathan941.retrodromcompanion.firebase.push.internal.subscribeToSavedTopics
 
 private val logger = Logger.withTag("MessagingService")
 
@@ -48,13 +47,7 @@ internal class MessagingService : FirebaseMessagingService() {
         val pushMessaging = dependencies.pushMessaging
         val preferencesRepository = dependencies.preferencesRepository
         ProcessLifecycleOwner.get().lifecycleScope.launch {
-            preferencesRepository.ui.first().let { prefs ->
-                prefs.subscribedPushTopics.mapNotNull {
-                    PushMessaging.Topic.fromValue(it)
-                }.forEach {
-                    pushMessaging.subscribeToTopic(it)
-                }
-            }
+            pushMessaging.subscribeToSavedTopics(preferencesRepository)
         }
     }
 

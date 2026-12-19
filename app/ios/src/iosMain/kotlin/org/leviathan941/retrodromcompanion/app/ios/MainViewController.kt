@@ -20,12 +20,14 @@ package org.leviathan941.retrodromcompanion.app.ios
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import org.leviathan941.retrodromcompanion.app.SharedApplication
 import org.leviathan941.retrodromcompanion.app.migration.AppDataMigrationState
+import org.leviathan941.retrodromcompanion.app.notificationTaps
 import org.leviathan941.retrodromcompanion.ui.AppUi
 import platform.UIKit.UIViewController
 
@@ -43,11 +45,15 @@ public fun MainViewController(sharedApplication: SharedApplication): UIViewContr
             LocalUriHandler provides IosUriHandler,
         ) {
             val migrationState by appGraph.appDataMigrator.state.collectAsStateWithLifecycle()
-            AppUi(
-                // shortcut: no deep link until C3 brings push notifications to open one from.
-                deepLink = null,
-                isAppDataReady = migrationState is AppDataMigrationState.Finished,
-            )
+            val lastTap by sharedApplication.notificationTaps.lastTap.collectAsStateWithLifecycle()
+            // Each tap opens its post on a new back stack, as Android's push does by recreating
+            // the activity: the UI's back stack takes a deep link only when it is created.
+            key(lastTap) {
+                AppUi(
+                    deepLink = lastTap?.deepLink,
+                    isAppDataReady = migrationState is AppDataMigrationState.Finished,
+                )
+            }
         }
     }
 }

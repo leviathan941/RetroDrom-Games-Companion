@@ -22,8 +22,13 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.leviathan941.retrodromcompanion.common.logging.Logger
 import org.leviathan941.retrodromcompanion.notification.NotificationData
+import org.leviathan941.retrodromcompanion.notification.NotificationTap
+import org.leviathan941.retrodromcompanion.notification.NotificationTaps
 import org.leviathan941.retrodromcompanion.notification.Notifications
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -34,12 +39,19 @@ private val logger = Logger.withTag("IosNotifications")
 
 @Inject
 @SingleIn(AppScope::class)
-internal class IosNotifications : Notifications {
+internal class IosNotifications :
+    Notifications,
+    NotificationTaps {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
 
+    private val mutableLastTap = MutableStateFlow<NotificationTap?>(null)
+    override val lastTap: StateFlow<NotificationTap?> = mutableLastTap.asStateFlow()
+
     // The center keeps its delegate weakly, so this app-scoped object holds it.
-    private val delegate = ForegroundPresentationDelegate()
+    private val delegate = NotificationCenterDelegate { deepLink ->
+        mutableLastTap.value = NotificationTap(deepLink)
+    }
 
     init {
         center.delegate = delegate

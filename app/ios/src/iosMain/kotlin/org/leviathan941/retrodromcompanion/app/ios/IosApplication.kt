@@ -19,7 +19,10 @@
 package org.leviathan941.retrodromcompanion.app.ios
 
 import org.leviathan941.retrodromcompanion.app.SharedApplication
+import org.leviathan941.retrodromcompanion.app.pushRegistration
 import platform.Foundation.NSBundle
+import platform.Foundation.NSData
+import platform.Foundation.NSError
 
 /**
  * Builds the app's [SharedApplication]. The iOS app calls it once at launch, holds the result
@@ -29,6 +32,22 @@ public fun createSharedApplication(): SharedApplication = SharedApplication(
     appVersionName = bundleVersionName(),
     appLibrariesSource = generatedAppLibrariesSource,
 )
+
+/**
+ * Passes on the device token the application delegate received in
+ * `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)`.
+ */
+public fun SharedApplication.didRegisterForRemoteNotifications(deviceToken: NSData) {
+    pushRegistration.onDeviceTokenReceived(deviceToken)
+}
+
+/**
+ * Passes on the error the application delegate received in
+ * `application(_:didFailToRegisterForRemoteNotificationsWithError:)`.
+ */
+public fun SharedApplication.didFailToRegisterForRemoteNotifications(error: NSError) {
+    pushRegistration.onDeviceTokenFailed(error)
+}
 
 private fun bundleVersionName(): String = requireNotNull(
     NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String,

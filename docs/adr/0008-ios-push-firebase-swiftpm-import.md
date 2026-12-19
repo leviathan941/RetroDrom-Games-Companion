@@ -105,9 +105,9 @@ stays in Kotlin, and on both platforms in `:firebase`, at the price of an Alpha 
   `FIRMessagingDelegateProtocol` that subscribes the saved topics again on registration (FID
   mode), and the binding that replaces C0's placeholder in `IosAppGraph`. The re-subscription
   Android's `MessagingService` does moves to `commonMain` where both platforms can call it.
-- Swift keeps only what must be the application delegate's: it hands the APNs device token to a
-  public Kotlin function. Firebase set-up and `registerForRemoteNotifications` are called from
-  Kotlin at start, or from Swift where the SDK requires the delegate.
+- Swift keeps only what must be the application delegate's: it calls
+  `registerForRemoteNotifications` at launch and hands the APNs device token, or the error, to
+  public Kotlin functions. Kotlin configures Firebase when the app starts.
 - If the SwiftPM import cannot link Firebase into the app with direct integration, or breaks the
   gate in a way that cannot be fixed in the build script, C3 stops and this record is revisited
   in favour of A; nothing in C3a depends on B.
@@ -121,8 +121,8 @@ stays in Kotlin, and on both platforms in `:firebase`, at the price of an Alpha 
   `xcrun simctl push` payloads still exercise display and tap.
 - The build resolves a Swift package: Gradle runs SwiftPM, which needs Xcode and network access
   on the first build, and the pinned versions are committed. `integrateLinkagePackage` edits
-  `iosApp`'s project file; its output is committed with C3. The Firebase version is declared in
-  `:firebase`'s build script, not in `libs.versions.toml`, unless the DSL accepts a catalog value.
+  `iosApp`'s project file; its output is committed with C3. The Firebase version is a catalog
+  entry, `google-firebase-ios-sdk`, though no Maven artifact uses it.
 - Swizzling is turned off (`FirebaseAppDelegateProxyEnabled` = `NO`): the app delegate hands
   FCM the APNs token itself, and Firebase does not proxy the notification center delegate that
   Kotlin sets. Firebase's `appDidReceiveMessage` only feeds Analytics, which the app does not

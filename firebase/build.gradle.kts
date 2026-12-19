@@ -16,20 +16,40 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     id("retrodrom.kmp-library")
     alias(libs.plugins.zacsweers.metro)
 }
 
+// Names the package of the SwiftPM import's bindings, swiftPMImport.<group>.<project name>.
+// Without it the group defaults to the root project's name, "Retrodrom Companion".
+group = "org.leviathan941.retrodromcompanion"
+
 kotlin {
     android {
         namespace = "org.leviathan941.retrodromcompanion.firebase"
+    }
+    // ADR-0008: Kotlin calls the Firebase Apple SDK's Objective-C API through the SwiftPM import.
+    swiftPMDependencies {
+        // The iOS app's deployment target.
+        iosMinimumDeploymentTarget = "15.0"
+        swiftPackage(
+            url = url("https://github.com/firebase/firebase-ios-sdk.git"),
+            version = from(libs.versions.google.firebase.ios.sdk.get()),
+            products = listOf(product("FirebaseMessaging")),
+        )
     }
     sourceSets {
         commonMain.dependencies {
             implementation(project(":common"))
             implementation(project(":notification"))
             implementation(project(":preferences"))
+
+            implementation(libs.jetbrains.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(project(":resources"))

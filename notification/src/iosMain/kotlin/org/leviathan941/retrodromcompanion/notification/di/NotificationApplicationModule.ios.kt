@@ -22,6 +22,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ContributesTo
+import org.leviathan941.retrodromcompanion.notification.NotificationTaps
 import org.leviathan941.retrodromcompanion.notification.Notifications
 import org.leviathan941.retrodromcompanion.notification.internal.IosNotifications
 
@@ -30,4 +31,7 @@ import org.leviathan941.retrodromcompanion.notification.internal.IosNotification
 public abstract class NotificationApplicationModule {
     @Binds
     internal abstract val IosNotifications.bindNotifications: Notifications
+
+    @Binds
+    internal abstract val IosNotifications.bindNotificationTaps: NotificationTaps
 }

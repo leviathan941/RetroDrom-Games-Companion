@@ -19,16 +19,16 @@ notifications. Content is mostly Russian (`values-ru`); UI is Jetpack Compose on
 | Module | Purpose |
 | --- | --- |
 | `:app:android` | Thin Android host (`app/android`): `MainActivity`, and `MainApplication`, which builds `SharedApplication` from what only it can see (version name, main activity, the license list generated from its classpath), plus the app's identity resources. Its UI and DI moved to `:app:shared` in B9d; it was `:app` until B9e. `:app` itself is only the parent directory of the four `:app:*` projects and has no build script. |
-| `:app:ios` | Thin iOS host (`app/ios`), iOS targets only: builds the static `RetroDromCompanion` framework that the Xcode app `iosApp/` embeds (ADR-0007). Its public `createSharedApplication()` builds `SharedApplication` from what only it can see: the bundle's version name and the license list AboutLibraries exports from its classpath into its internal compose `Res` (`files/aboutlibraries.json`). Its public `MainViewController(sharedApplication)` is the `ComposeUIViewController` showing `AppUi`, as `MainActivity` does on Android. |
+| `:app:ios` | Thin iOS host (`app/ios`), iOS targets only: builds the static `RetroDromCompanion` framework that the Xcode app `iosApp/` embeds (ADR-0007). Its public `createSharedApplication()` builds `SharedApplication` from what only it can see: the bundle's version name and the license list AboutLibraries exports from its classpath into its internal compose `Res` (`files/aboutlibraries.json`). Its public `MainViewController(sharedApplication)` is the `ComposeUIViewController` showing `AppUi`, as `MainActivity` does on Android, opened at the post of the last tapped notification. Its `SharedApplication.didRegisterForRemoteNotifications` / `didFailToRegisterForRemoteNotifications` take what the app delegate receives from APNs. |
 | `:app:migration` | Versioned on-device app data migrations (stale files, orphaned databases). `:app:android` only starts the run and gates its first frame on it; the step registry is `internal`. KMP: the runner in `commonMain`, the Android steps and their registry in `androidMain`, an empty iOS registry in `iosMain`. |
-| `:app:shared` | KMP home of the UI layer and the app graph: Compose screens, drawer, top bar, navigation entries and keys, theme, view models, `UserMessages`; `SharedApplication`, the common `AppGraph`, `AndroidAppGraph` in `androidMain` and `IosAppGraph` in `iosMain`, each with a `SharedApplication` factory function; the iOS graph binds a placeholder `PushMessaging` until C3. `expect`/`actual` for dynamic colour, the status bar, the theme list and the clipboard. Packages unchanged; its public API is `AppUi`, `SharedApplication`, `AppGraph` and `AppLibrariesSource`. |
+| `:app:shared` | KMP home of the UI layer and the app graph: Compose screens, drawer, top bar, navigation entries and keys, theme, view models, `UserMessages`; `SharedApplication`, the common `AppGraph`, `AndroidAppGraph` in `androidMain` and `IosAppGraph` in `iosMain`, each with a `SharedApplication` factory function; the iOS one starts `:firebase`'s push registration from `onCreate`. `expect`/`actual` for dynamic colour, the status bar, the theme list and the clipboard. Packages unchanged; its public API is `AppUi`, `SharedApplication`, `AppGraph` and `AppLibrariesSource`, plus, on iOS, the `SharedApplication.pushRegistration` and `notificationTaps` extensions for `:app:ios`. |
 | `:browser` | In-app browser: the `InAppBrowser` interface and the `expect` `rememberInAppBrowser()`, on Custom Tabs (`androidx.browser`) on Android and `SFSafariViewController` on iOS. |
 | `:common` | Shared constants (site base URL), DI keys, request codes, the `kotlin.time.Clock` binding. |
-| `:firebase` | FCM messaging service and the Firebase implementation of `PushMessaging` (topic subscriptions). KMP since C3a, its code all in `androidMain`; C3 adds iOS through the SwiftPM import (ADR-0008). |
+| `:firebase` | Push through Firebase Cloud Messaging in FID mode: the Firebase implementations of `PushMessaging` (topic subscriptions) and the re-subscription of saved topics on registration (`commonMain`). Android's `FirebaseMessagingService` in `androidMain`; in `iosMain` the Firebase Apple SDK's Objective-C API through the Kotlin Gradle plugin's SwiftPM import (ADR-0008) and `PushRegistration`, which configures Firebase, takes the APNs token and owns the `FIRMessagingDelegate`. |
 | `:html-text`, `:html-text:api`, `:html-text:imagecontent` | Standalone Compose library (`org.leviathan941.compose.htmltext`) that renders HTML as `AnnotatedString`, with pluggable inline content (e.g. `<img>`). Keep it app-agnostic. |
 | `:network` | Ktor client for the WordPress REST API and the RSS feed (`WpNetworkClient` / `WpKtorClient`). |
 | `:network:cache` | Room database caching feed categories and channel items, read behind `FeedCacheProvider` and written behind `FeedCacheMutator`. |
-| `:notification` | The `Notifications` and `PushMessaging` interfaces and the push deeplink helpers in `commonMain`; Android's channels and notification builder in `androidMain`; `IosNotifications` on `UNUserNotificationCenter` in `iosMain`, with the center's delegate, which presents notifications while the app is in the foreground. |
+| `:notification` | The `Notifications` and `PushMessaging` interfaces and the push deeplink helpers in `commonMain`; Android's channels and notification builder in `androidMain`; `IosNotifications` on `UNUserNotificationCenter` in `iosMain`, with the center's delegate, which presents notifications while the app is in the foreground and reports taps through `NotificationTaps` (`iosMain`). |
 | `:permission` | Compose permission request and rationale UI on Calf (`calf-permissions`). |
 | `:preferences` | DataStore-backed UI/promo preferences with migrations. |
 | `:resources` | The first KMP module. UI strings (with `values-ru`) and drawables as compose resources in `commonMain/composeResources`, read through its public `Res`; plus, in `androidMain/res`, the Android resources Android itself reads for push (channel strings, notification icon and colour, default channel id). `:app:android` keeps only its identity: label, launcher icons, theme. |
@@ -41,6 +41,18 @@ which also copies every module's compose resources into the app bundle. Its bund
 name are in `iosApp/Configuration/Config.xcconfig`, which includes the version from
 `Version.xcconfig`; Swift files dropped into
 `iosApp/iosApp/` join the target without a project file edit.
+
+The Firebase Apple SDK reaches the app through `:firebase`'s `swiftPMDependencies` (ADR-0008; its
+version is `google-firebase-ios-sdk` in the catalog). Gradle resolves the Swift packages itself
+(Xcode and network access on a first build; the checkouts are under `.swiftpm-locks/default/swiftPMCheckout`,
+git-ignored, while the merged `Package.resolved` in `.swiftpm-locks/default/swiftImport` is
+committed) and keeps the generated `iosApp/KotlinMultiplatformLinkedPackage`, which the Xcode
+target links, up to date. Re-run `XCODEPROJ_PATH=$PWD/iosApp/iosApp.xcodeproj ./gradlew
+:app:ios:integrateLinkagePackage` only if that package reference leaves the project; it rewrites
+`project.pbxproj` without its comments, so re-apply its additions by hand instead of committing
+that. The bindings' package is `swiftPMImport.<group>.firebase`, hence `:firebase`'s explicit
+`group`; after changing it, run `:firebase:convertSyntheticImportProjectIntoDefFileIphonesimulator`
+(and `…Iphoneos`) with `--rerun`, since the group is not one of the task's inputs.
 
 Versions live in `gradle/libs.versions.toml`; SDK/JVM/app-version constants live in
 `build-logic/convention/src/main/kotlin/org/leviathan941/retrodromcompanion/` (bump `AppVersion`
@@ -194,7 +206,9 @@ there (`org.leviathan941.retrodromcompanion.resources.R` or `Res`); no module de
 placeholder resources for `:app:android` to override.
 
 `local.properties` (SDK path) and `app/android/google-services.json` are git-ignored but present
-locally; a build without the latter fails in the Google Services plugin. It sat in `app/` until
+locally; a build without the latter fails in the Google Services plugin. iOS's counterpart,
+`iosApp/iosApp/GoogleService-Info.plist`, is git-ignored too, and optional: without it the app
+logs a warning and runs with push turned off, every topic change failing. It sat in `app/` until
 B9e, so a checkout from before then has to move it to `app/android/` by hand.
 
 ## KMP migration (in progress)

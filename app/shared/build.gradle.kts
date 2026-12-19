@@ -44,6 +44,7 @@ kotlin {
             implementation(project(":app:migration"))
             implementation(project(":browser"))
             implementation(project(":common"))
+            implementation(project(":firebase"))
             implementation(project(":html-text"))
             implementation(project(":html-text:imagecontent"))
             implementation(project(":network"))
@@ -76,8 +77,6 @@ kotlin {
             implementation(libs.zacsweers.metrox.viewmodel.compose)
         }
         androidMain.dependencies {
-            implementation(project(":firebase"))
-
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.datastore.preferences)
             implementation(libs.androidx.lifecycle.process)
