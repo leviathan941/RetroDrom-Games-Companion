@@ -30,8 +30,6 @@ import kotlinx.coroutines.MainScope
 import org.leviathan941.retrodromcompanion.common.di.ApplicationCoroutineScope
 import org.leviathan941.retrodromcompanion.common.di.MainDataStore
 import org.leviathan941.retrodromcompanion.common.logging.Logger
-import org.leviathan941.retrodromcompanion.notification.NotificationData
-import org.leviathan941.retrodromcompanion.notification.Notifications
 import org.leviathan941.retrodromcompanion.notification.PushMessaging
 import org.leviathan941.retrodromcompanion.preferences.createMainDataStore
 
@@ -52,14 +50,6 @@ internal object ApplicationModule {
     @MainDataStore
     @SingleIn(AppScope::class)
     fun provideMainDataStore(): DataStore<Preferences> = createMainDataStore()
-
-    // shortcut: shows nothing; C2 replaces it with local notifications.
-    @Provides
-    fun provideNotifications(): Notifications = object : Notifications {
-        override fun show(data: NotificationData) {
-            logger.w { "Notifications are not implemented on iOS, dropped one" }
-        }
-    }
 
     // shortcut: every subscription fails; C3 replaces it with APNs push.
     @Provides
